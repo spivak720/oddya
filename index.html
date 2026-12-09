@@ -22,7 +22,7 @@
                         <table id="numerologyTable">
                             <tr>
                                 <th>Date</th>
-                                <th>Type of Day</th>
+                                <th>Personal Day</th>
                             </tr>
                             <!-- The first script block will populate this table -->
                         </table>
@@ -38,6 +38,21 @@
                                 <th>Personal Month</th>
                             </tr>
                             <!-- The second script block will populate this table -->
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="vc_col-sm-4 wpb_column vc_column_container">
+                <div class="vc_column-inner">
+                    <div class="wpb_wrapper">
+                        <table id="numerologySumTable">
+                            <thead>
+                                <tr>
+                                    <th scope="col">Date</th>
+                                    <th scope="col">Univeral Day</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
                         </table>
                     </div>
                 </div>
@@ -115,6 +130,45 @@ function populateTable() {
 }
 
 window.addEventListener('load', populateTable);
+</script>
+
+<script>
+(() => {
+    const startDate = new Date('2026-12-09');
+    const endDate = new Date('2026-12-31');
+    const calendarDays = new Set([26, 8, 28, 7]);
+    const reductionMatches = new Set([26, 8, 28, 7]);
+    const exactSums = new Set([17, 23, 32, 14, 25, 33]);
+    const tableBody = document.querySelector('#numerologySumTable tbody');
+
+    function sumDigits(digits) {
+        return Array.from(digits, Number).reduce((total, digit) => total + digit, 0);
+    }
+
+    function matchesReduction(value) {
+        while (!reductionMatches.has(value) && value >= 10) {
+            value = sumDigits(String(value));
+        }
+
+        return reductionMatches.has(value);
+    }
+
+    // Date-only ISO strings are parsed as UTC, so use UTC throughout.
+    for (const date = new Date(startDate); date <= endDate;
+        date.setUTCDate(date.getUTCDate() + 1)) {
+        const [year, month, day] = date.toISOString().slice(0, 10).split('-');
+        const calendarMatch = calendarDays.has(Number(day));
+        const rawSum = sumDigits(`${month}${day}${year}`);
+
+        if (!calendarMatch && !exactSums.has(rawSum) && !matchesReduction(rawSum)) {
+            continue;
+        }
+
+        const row = tableBody.insertRow();
+        row.insertCell().textContent = `${month}-${day}-${year}`;
+        row.insertCell().textContent = calendarMatch ? '' : String(rawSum);
+    }
+})();
 </script>
 
 </body>
