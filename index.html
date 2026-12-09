@@ -136,9 +136,9 @@ window.addEventListener('load', populateTable);
 (() => {
     const startDate = new Date('2026-12-09');
     const endDate = new Date('2026-12-31');
-    const calendarDays = new Set([26, 8, 28, 7]);
-    const reductionMatches = new Set([26, 8, 28, 7]);
-    const exactSums = new Set([17, 23, 32, 14, 25, 33]);
+    const calendarDays = new Set([7, 8, 26, 28]);
+    const reductionMatches = new Set([7, 8, 26, 28]);
+    const exactSums = new Set([14, 17, 23, 25, 28, 32, 33]);
     const tableBody = document.querySelector('#numerologySumTable tbody');
 
     function sumDigits(digits) {
