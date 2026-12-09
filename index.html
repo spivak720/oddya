@@ -50,6 +50,7 @@
                                 <tr>
                                     <th scope="col">Date</th>
                                     <th scope="col">Univeral Day</th>
+                                    <th scope="col">Notes</th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -141,6 +142,58 @@ window.addEventListener('load', populateTable);
     const exactSums = new Set([14, 17, 23, 25, 32, 33]);
     const tableBody = document.querySelector('#numerologySumTable tbody');
 
+    const notesByUniversalDay = {
+        5: 'Disaster/War',
+        14: 'Disaster/War',
+        23: 'Disaster/War',
+        32: 'Disaster/War',
+        8: 'Disaster',
+        17: 'Disaster',
+        26: 'Disaster',
+        7: 'National Crisis',
+        25: 'National Crisis'
+    };
+
+    function sumDigits(digits) {
+        return Array.from(digits, Number).reduce((total, digit) => total + digit, 0);
+    }
+
+    function matchesReduction(value) {
+        while (!reductionMatches.has(value) && value >= 10) {
+            value = sumDigits(String(value));
+        }
+
+        return reductionMatches.has(value);
+    }
+
+    // Date-only ISO strings are parsed as UTC.
+    for (const date = new Date(startDate); date <= endDate;
+        date.setUTCDate(date.getUTCDate() + 1)) {
+        const [year, month, day] = date.toISOString().slice(0, 10).split('-');
+        const calendarMatch = calendarDays.has(Number(day));
+        const rawSum = sumDigits(`${month}${day}${year}`);
+
+        if (!calendarMatch && !exactSums.has(rawSum) && !matchesReduction(rawSum)) {
+            continue;
+        }
+
+        const universalDay = calendarMatch ? '' : String(rawSum);
+        const row = tableBody.insertRow();
+        row.insertCell().textContent = `${month}-${day}-${year}`;
+        row.insertCell().textContent = universalDay;
+        row.insertCell().textContent = notesByUniversalDay[universalDay] ?? '';
+    }
+})();
+</script>
+<!--<script>
+(() => {
+    const startDate = new Date('2026-12-09');
+    const endDate = new Date('2026-12-31');
+    const calendarDays = new Set([7, 8, 26]);
+    const reductionMatches = new Set([7, 8, 26]);
+    const exactSums = new Set([14, 17, 23, 25, 32, 33]);
+    const tableBody = document.querySelector('#numerologySumTable tbody');
+
     function sumDigits(digits) {
         return Array.from(digits, Number).reduce((total, digit) => total + digit, 0);
     }
@@ -169,7 +222,7 @@ window.addEventListener('load', populateTable);
         row.insertCell().textContent = calendarMatch ? '' : String(rawSum);
     }
 })();
-</script>
+</script>-->
 
 </body>
 </html>
